@@ -275,7 +275,7 @@ impl Image {
     }
 
     fn load_data(&mut self, path: &Path) -> Result<()> {
-        self.bytes = if path.to_string_lossy().ends_with(".gz") {
+        let bytes = if path.to_string_lossy().ends_with(".gz") {
             let output = Command::new("gzip")
                 .arg("-dc")
                 .arg("--")
@@ -292,9 +292,13 @@ impl Image {
         } else {
             fs::read(path)?
         };
-        if self.data_size > self.bytes.len() {
+        if self.data_size > bytes.len() {
             return Err(fail("truncated NIfTI voxel data"));
         }
+        if bytes[..352] != self.bytes[..352] {
+            return Err(fail("NIfTI header changed while loading voxel data"));
+        }
+        self.bytes = bytes;
         Ok(())
     }
 
