@@ -888,7 +888,9 @@ fn images(dir: &Path) -> Result<HashMap<PathBuf, FileState>> {
             let path = item.path();
             let file_type = item.file_type()?;
             if file_type.is_dir() {
-                pending.push(path);
+                if !item.file_name().to_string_lossy().starts_with(".dcm2niix-orient-") {
+                    pending.push(path);
+                }
             } else if file_type.is_file() && split_image_path(&path).is_some() {
                 let meta = item.metadata()?;
                 found.insert(path, state(&meta));
