@@ -752,17 +752,17 @@ fn rotate_bvecs(text: &str, image: &Image, grid: &Grid) -> Result<String> {
 }
 
 fn process_image(path: &Path) -> Result<()> {
-    if let Some(shared_base) = split_series_gradient_base(path) {
-        return Err(fail(format!(
-            "cannot resample split diffusion series with shared gradients: {}",
-            shared_base.display()
-        )));
-    }
     let Some(mut image) = Image::read_header(path)? else {
         return Ok(());
     };
     if !image.eligible() {
         return Ok(());
+    }
+    if let Some(shared_base) = split_series_gradient_base(path) {
+        return Err(fail(format!(
+            "cannot resample split diffusion series with shared gradients: {}",
+            shared_base.display()
+        )));
     }
     image.load_data(path)?;
     image.validate_scalar()?;
