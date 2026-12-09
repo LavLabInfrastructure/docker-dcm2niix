@@ -20,6 +20,9 @@ enum Endian {
 
 fn split_series_gradient_base(path: &Path) -> Option<PathBuf> {
     let (base, _) = split_image_path(path)?;
+    if sidecar(&base, ".bvec").exists() {
+        return None;
+    }
     let stem = base.file_name()?.to_str()?;
     let (shared_stem, index) = stem.rsplit_once('_')?;
     if index.parse::<usize>().ok()? == 0 {
